@@ -1,0 +1,25 @@
+/* Acabado de cámara: suavizado, resplandor, color y viñeta. Tres niveles de calidad. */
+function hacerPost(R3) {
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const cam = new THREE.Camera(), V2 = THREE.Vector2;
+  const vs = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', M = (fs, un) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false });
+  const baja = M(`varying vec2 u; uniform sampler2D t; uniform vec2 p; uniform float corte; vec3 s(vec2 d) { return min(texture2D(t, u + d * p).rgb, vec3(24.)); } void main() { vec3 c = (s(vec2(-1., -1.)) + s(vec2(1., -1.)) + s(vec2(-1., 1.)) + s(vec2(1., 1.))) * .19 + s(vec2(0.)) * .24; float l = max(c.r, max(c.g, c.b)); c *= smoothstep(corte, corte * 2.2 + .001, l); gl_FragColor = vec4(c, 1.); }`, { t: { value: null }, p: { value: new V2() }, corte: { value: 1 } });
+  const sube = M(`varying vec2 u; uniform sampler2D t, base; uniform vec2 p; uniform float k; void main() { vec3 c = vec3(0.); for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) { float w = (i == 0 ? 2. : 1.) * (j == 0 ? 2. : 1.); c += texture2D(t, u + vec2(float(i), float(j)) * p).rgb * w; } gl_FragColor = vec4(c / 16. * k + texture2D(base, u).rgb, 1.); }`, { t: { value: null }, base: { value: null }, p: { value: new V2() }, k: { value: 1 } });
+  const final = M(`varying vec2 u; uniform sampler2D t, b; uniform float expo, brillo, vin, sat, vel, mareo; uniform vec3 tinte; uniform vec2 px;
+    vec3 aces(vec3 c) { const mat3 a = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777), o = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602); c = a * (c * expo / .6); vec3 x = c * (c + .0245786) - .000090537, y = c * (.983729 * c + .4329510) + .238081; return clamp(o * (x / y), 0., 1.); }
+    float r(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() { vec2 d = u - .5, q = u; q += mareo * vec2(sin(u.y * 22.), cos(u.x * 18.)) * .006; vec3 c = texture2D(t, q).rgb; c = min(c, max(max(texture2D(t, q + vec2(px.x, 0.)).rgb, texture2D(t, q - vec2(px.x, 0.)).rgb), max(texture2D(t, q + vec2(0., px.y)).rgb, texture2D(t, q - vec2(0., px.y)).rgb)) * 1.3 + .01); if (vel > .01) { float w = smoothstep(.18, .6, length(d)) * vel; for (int i = 1; i < 6; i++) c += texture2D(t, q - d * w * float(i) * .018).rgb; c /= 6.; }
+      c += texture2D(b, u).rgb * brillo; c = aces(c * tinte); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, sat); c *= 1. - vin * dot(d, d) * 1.5; c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c)); c += (r(u * 731.) - .5) / 200.; gl_FragColor = vec4(c, 1.); }`, { t: { value: null }, b: { value: null }, expo: { value: 1 }, brillo: { value: .5 }, vin: { value: .5 }, sat: { value: 1.06 }, vel: { value: 0 }, mareo: { value: 0 }, px: { value: new V2() }, tinte: { value: new THREE.Vector3(1, 1, 1) } });
+  const q = new THREE.Mesh(tri, final); q.frustumCulled = false; const es = new THREE.Scene(); es.add(q); const pinta = (m, d) => { q.material = m; R3.setRenderTarget(d); R3.render(es, cam); };
+  let rt = null, nv = [], sb = [], w = 0, h = 0, calidad = 2; const mf = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, depthBuffer: false };
+  const suelta = () => { [rt, ...nv, ...sb].forEach(x => x && x.dispose()); rt = null; nv = []; sb = []; };
+  const montar = () => { const t = R3.getDrawingBufferSize(new V2()); if (rt && t.x === w && t.y === h) return; suelta(); w = t.x; h = t.y; rt = new THREE.WebGLRenderTarget(w, h, { ...mf, depthBuffer: true, samples: calidad > 1 ? 4 : 2 }); let a = w, b = h; for (let i = 0; i < 5; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); nv.push(new THREE.WebGLRenderTarget(a, b, mf)); if (i < 4) sb.push(new THREE.WebGLRenderTarget(a, b, mf)); } };
+  return {
+    U: final.uniforms, corte: 1.1, expo: 1, get calidad() { return calidad; }, set calidad(v) { calidad = v; suelta(); w = 0; },
+    pintar(esc, camara) {
+      R3.toneMappingExposure = this.expo; if (!calidad) { R3.setRenderTarget(null); R3.render(esc, camara); return; } montar(); const sh = R3.shadowMap.autoUpdate; R3.setRenderTarget(rt); R3.render(esc, camara); R3.shadowMap.autoUpdate = false; final.uniforms.expo.value = this.expo;
+      let s = rt; for (let i = 0; i < 5; i++) { baja.uniforms.t.value = s.texture; baja.uniforms.p.value.set(1 / s.width, 1 / s.height); baja.uniforms.corte.value = i ? 0 : this.corte / this.expo; pinta(baja, nv[i]); s = nv[i]; }
+      for (let i = 3; i >= 0; i--) { sube.uniforms.t.value = s.texture; sube.uniforms.base.value = nv[i].texture; sube.uniforms.p.value.set(1 / s.width, 1 / s.height); pinta(sube, sb[i]); s = sb[i]; }
+      final.uniforms.px.value.set(1 / w, 1 / h); final.uniforms.t.value = rt.texture; final.uniforms.b.value = s.texture; pinta(final, null); R3.shadowMap.autoUpdate = sh;
+    },
+  };
+}

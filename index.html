@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Gran Premio del Salón</title>
+<meta name="robots" content="noindex"><meta name="description" content="Carreras de coches de juguete, F1 y drones por una casa en 3D. Se juega en el navegador.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Racing+Sans+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--mos:#f0b323;--tin:#2a1d14;--cre:#fff8e8;--tej:#c8412f;--s:env(safe-area-inset-top,0px);--i:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#15131c;overscroll-behavior:none}
+body{font:600 17px/1.3 "Barlow Condensed",system-ui,sans-serif;color:var(--tin);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1,h2,.gr{font-family:"Racing Sans One","Barlow Condensed",sans-serif;font-weight:400;line-height:.95;margin:0}
+button{font:inherit;color:inherit;border:0;border-radius:10px;cursor:pointer;min-height:44px;background:var(--cre);padding:8px 14px}
+button:focus-visible{outline:3px solid var(--tin);outline-offset:2px}
+.pri{background:var(--tej);color:#fff;font-size:26px;font-family:"Racing Sans One",sans-serif;font-weight:400;min-height:58px;width:100%}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-modo="menu">
+<canvas id="lienzo"></canvas>
+<style>
+#menu{position:fixed;left:0;top:0;bottom:0;width:min(430px,44vw);background:var(--mos);padding:calc(26px + var(--s)) 24px calc(20px + var(--i)) calc(24px + var(--l));display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+#menu h1{font-size:clamp(38px,5vw,52px)}#menu h1+p{margin:6px 0 0;font-size:18px;font-weight:500}
+#menu h2{font-size:21px;margin-bottom:8px}
+#circuitos{display:grid;gap:8px}#circuitos button{text-align:left;padding:9px 14px;display:grid}#circuitos b{font-size:20px;line-height:1.15}#circuitos span{font-weight:500;font-size:16px}
+#coches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#coches button{padding:4px 4px 7px;display:grid;justify-items:center}#coches img{width:100%;aspect-ratio:1.6;object-fit:contain}#coches b{line-height:1}
+[aria-pressed=true]{background:var(--tin);color:var(--cre)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}#jugar{margin-top:auto;flex:none;position:sticky;bottom:0;box-shadow:0 0 0 10px var(--mos)}
+[hidden]{display:none!important}#pCorrer,#pCasa,#pCopa{display:grid;gap:14px}#pCopa p{margin:0;font-weight:500;font-size:18px}#copaL{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#copaL li{display:flex;gap:9px;align-items:center;background:var(--cre);border-radius:9px;padding:5px 11px;line-height:1.05}#copaL b{font:400 24px "Racing Sans One",sans-serif}#copaL small{display:block;font-weight:500;font-size:15px}#copaL .hecha{opacity:.5}#copaL .toca{background:var(--tin);color:var(--cre)}#irLinea{width:100%}#pCasa button{text-align:left;padding:14px 16px;display:grid}#pCasa b{font-size:22px;line-height:1.1}#pCasa span{font-weight:500;font-size:17px}#pestanas button{font-size:clamp(14px,1.2em,18px);padding:6px 2px;overflow-wrap:normal}#pes6{letter-spacing:-.03em}.mVuelo #coches{grid-template-columns:repeat(4,minmax(0,1fr))}#menu .tres button{line-height:1.05}
+[data-modo=juego] #menu,[data-modo=casa] #menu{display:none}
+@media(max-width:820px){#menu{top:auto;right:0;width:auto;max-height:64vh;padding:16px calc(16px + var(--r)) calc(14px + var(--i)) calc(16px + var(--l));gap:11px;border-radius:20px 20px 0 0}#menu h1{font-size:34px}#menu h1+p{display:none}#menu h2{display:none}#circuitos{grid-template-columns:repeat(3,minmax(0,1fr))}#circuitos button{padding:8px 6px;text-align:center;align-content:center}#circuitos span{display:none}#circuitos b{font-size:18px}#coches button{padding-bottom:5px}#coches img{max-height:58px}}
+@media(max-width:820px) and (orientation:landscape){#menu{left:auto;top:0;width:52vw;max-height:none;border-radius:0}}
+</style>
+<section id="menu" aria-label="Menú">
+  <div><h1>Gran Premio del Salón</h1><p>Coches, F1, drones y juguetes sueltos en tu casa, a escala del plano.</p></div>
+  <button id="volver">Volver a la casa</button>
+  <div id="pestanas" class="tres"><button id="pes1" data-p="correr" aria-pressed="true">Coches</button><button id="pes4" data-p="f1" aria-pressed="false">F1</button><button id="pes3" data-p="volar" aria-pressed="false">Dron</button><button id="pes6" data-p="copa" aria-pressed="false">Campeonato</button><button id="pes2" data-p="casa" aria-pressed="false">Mi casa</button></div>
+  <div id="pCorrer"><div><h2>Circuito</h2><div id="circuitos"></div></div>
+  <div><h2 id="tVeh">Coche</h2><div id="coches"></div></div><button id="irLinea">Correr con más gente</button></div>
+  <div id="pCopa" hidden><p id="copaTx"></p><ol id="copaL"></ol><ol id="copaT" class="tabla"></ol><button id="irCopa" class="pri">Empezar</button><button id="copaX">Dejar este campeonato</button></div>
+  <div id="pCasa" hidden><button id="irPasear"><b>Recorrerla andando</b><span>En primera persona, con dominó, bolos, un tren y más cosas que coger y lanzar</span></button><button id="irMuebles"><b>Mover y probar muebles</b><span>Arrastra, gira, quita o añade con tus medidas</span></button></div>
+  <div class="tres"><button id="luz"><span id="luzTxt">Noche con lucecitas</span></button><button class="bPlano" id="plano1">Ver el plano</button><button class="bAjustes" id="aj1">Mandos y ajustes</button></div>
+  <button id="jugar" class="pri">¡A correr!</button>
+</section>
+<style>
+.hud{position:fixed;color:var(--cre);pointer-events:none;text-shadow:0 2px 0 rgba(27,22,20,.75),0 0 10px rgba(27,22,20,.6)}
+[data-modo=menu] .hud,[data-modo=menu] .tac,[data-modo=casa] .hud:not(#aviso),[data-modo=casa] .tac{display:none!important}
+#izq{left:calc(16px + var(--l));top:calc(12px + var(--s))}#izq .gr{font-size:58px}#izq small{font-size:24px}#izq div+div{font-size:20px;line-height:1.15}
+.libre .solo{display:none}
+#der{right:calc(14px + var(--r));top:calc(12px + var(--s));display:grid;justify-items:end;gap:8px}
+#bots{display:flex;gap:6px;pointer-events:auto}#bots button{background:rgba(27,22,20,.72);color:var(--cre);padding:0 12px;font-size:16px;border-radius:9px}
+#mini{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+#abajo{left:50%;bottom:calc(16px + var(--i));transform:translateX(-50%);text-align:center}#abajo .gr{font-size:34px}#abajo small{font-size:18px}
+#barra{width:170px;height:12px;border-radius:6px;background:rgba(27,22,20,.7);overflow:hidden;margin-top:5px}#carga{height:100%;width:0;background:#bdb3a2}#carga.l{background:var(--mos)}#carga.t{background:#7fdcff}#carga.g{background:#4fbf74}
+#ayuda{left:calc(16px + var(--l));bottom:calc(14px + var(--i));font-weight:500;font-size:17px;display:grid;gap:5px;justify-items:start;transition:opacity .5s,transform .5s}#ayuda span{display:flex;gap:4px;align-items:center}#ayuda.fuera{opacity:0;transform:translateX(-14px)}.tactil #ayuda{display:none}
+kbd{font:600 15px/1 "Barlow Condensed",sans-serif;display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 7px;border-radius:6px;background:var(--cre);color:var(--tin);box-shadow:0 3px 0 rgba(27,22,20,.55);text-shadow:none}#ayuda kbd{margin-bottom:3px}
+#rueda{left:50%;bottom:calc(92px + var(--i));width:260px;height:8px;margin-left:-130px;border-radius:4px;background:rgba(27,22,20,.55)}#rueda::after{content:"";position:absolute;left:calc(50% + var(--u,0)*122px);top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--mos)}
+#aviso{left:0;right:0;top:24%;text-align:center;opacity:0;transform:scale(.8);transition:.18s}#aviso.v{opacity:1;transform:none}#aviso b{display:block;font:400 clamp(44px,11vw,92px)/1 "Racing Sans One",sans-serif;color:#ffcf3a}#aviso span{font-size:26px}
+.tac{display:none;position:fixed;touch-action:none;color:var(--cre)}.tactil .tac{display:grid}
+#zona{left:0;bottom:0;width:46%;height:72%}
+#volante{left:calc(26px + var(--l));bottom:calc(20px + var(--i));width:190px;height:96px;border-radius:48px;background:rgba(27,22,20,.42);border:2px solid rgba(255,248,232,.5);place-items:center;pointer-events:none}
+#volante::before,#volante::after{content:"";position:absolute;top:38px;border:10px solid transparent}#volante::before{left:14px;border-right-color:var(--cre);border-left:0}#volante::after{right:14px;border-left-color:var(--cre);border-right:0}
+.vuela #volante{width:132px;height:132px;border-radius:50%}.vuela #volante::before,.vuela #volante::after{top:56px;opacity:.6}
+#pomo{width:62px;height:62px;border-radius:50%;background:var(--cre);opacity:.9}
+.incl #zona,.incl #volante{display:none!important}.incl #dedos{left:calc(18px + var(--l));grid-template-columns:auto auto;justify-content:space-between;align-items:end;pointer-events:none}.incl #dedos button{pointer-events:auto}.incl #tFreno{width:92px;height:92px}
+#flecha{left:0;top:0;width:0;height:0;border:19px solid transparent;border-left:30px solid #ffcf3a;border-right:0;filter:drop-shadow(0 0 5px rgba(27,22,20,.8))}
+#dedos{right:calc(12px + var(--r));bottom:calc(18px + var(--i));gap:10px;justify-items:end}#dedos button{touch-action:none;border-radius:50%;padding:0;color:var(--cre)}#tDerr{width:104px;height:104px;background:rgba(200,65,47,.86);font-size:20px}#tFreno{width:70px;height:70px;background:rgba(27,22,20,.68);font-size:17px}#dedos .p{filter:brightness(1.45)}
+.tactil #abajo{bottom:auto;top:calc(150px + var(--s));left:calc(16px + var(--l));transform:none;text-align:left}.tactil #barra{width:112px}.tactil #abajo .gr{font-size:28px}
+@media(max-height:480px){.tactil #abajo{top:auto;bottom:calc(16px + var(--i));left:50%;transform:translateX(-50%);text-align:center}.tactil #barra{margin-inline:auto}#aviso{top:14%}}
+/* página girada: el móvil está en vertical pero el juego va en horizontal */
+body.gira{width:100vh;height:100vw;width:100dvh;height:100dvw;position:fixed;left:0;top:0;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--s:env(safe-area-inset-right,0px);--i:env(safe-area-inset-left,0px)}
+.gira.tactil #abajo{top:auto;bottom:calc(16px + var(--i));left:50%;transform:translateX(-50%);text-align:center}.gira.tactil #barra{margin-inline:auto}.gira #aviso{top:14%}.gira #aviso b{font-size:64px}
+#obj{pointer-events:auto;right:calc(14px + var(--r));top:50%;transform:translateY(-60%);background:rgba(27,22,20,.8);border:3px solid var(--mos);border-radius:16px;min-width:108px;padding:8px 12px;display:grid;text-shadow:none;touch-action:none}#obj b{font:400 24px/1 "Racing Sans One",sans-serif;color:var(--mos)}#obj span{font-weight:500;font-size:15px}
+#linea ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}#linea li{display:flex;align-items:center;gap:10px;background:var(--cre);border-radius:8px;padding:2px 12px 2px 6px;font-size:19px}#linea img{width:58px}#linea input{font:600 22px "Barlow Condensed",sans-serif;width:100%;height:50px;border:0;border-radius:10px;padding:0 12px;background:var(--cre);color:var(--tin)}#lFuera,#lDentro,#lMias{display:grid;gap:10px}#lMias button{display:grid;text-align:left}#lMias b{font-size:20px;line-height:1.15}#lMias span{font-weight:500;font-size:16px}#lMias:empty{display:none}#linea p{margin:0}#lNota:empty{display:none}#linea button:disabled{opacity:.55}#linea label{display:grid;font-weight:500}
+.mF1 #dedos{grid-template-columns:auto auto;align-items:end}.mF1 #dedos button{position:relative;overflow:hidden;border-radius:20px;height:172px;--p:0;background:rgba(27,22,20,.6);border:2px solid rgba(255,248,232,.45)}.mF1 #dedos button::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*100%)}.mF1 #dedos span{position:relative}.mF1 #tDerr{width:112px}.mF1 #tDerr::before{background:rgba(47,143,80,.95)}.mF1 #tFreno{width:84px}.mF1 #tFreno::before{background:rgba(200,65,47,.95)}.mF1 #dedos .p{filter:none}
+</style>
+<div id="izq" class="hud"><div class="solo"><span class="gr" id="pos">1</span><small>º</small></div><div class="solo">Vuelta <span id="vta">1/5</span></div><div id="crono">0:00,00</div></div>
+<div id="der" class="hud"><div id="bots"><button id="bCam">Cámara</button><button id="bRec">Recolocar</button><button id="bPausa" aria-label="Pausa">II</button></div><canvas id="mini" aria-hidden="true"></canvas></div>
+<div id="abajo" class="hud"><span class="gr" id="vel">0</span> <small id="uni">km/h a escala</small><div id="barra"><div id="carga"></div></div></div>
+<div id="ayuda" class="hud"></div><div id="rueda" class="hud" hidden></div>
+<div id="aviso" class="hud" role="status"></div>
+<button id="obj" class="hud" hidden><b id="objN"></b><span id="objS"></span></button>
+<div id="flecha" class="hud" hidden></div>
+<div id="zona" class="tac"></div><div id="volante" class="tac"><div id="pomo"></div></div>
+<div id="dedos" class="tac"><button id="tFreno">Freno</button><button id="tDerr">Derrape</button></div>
+<style>
+.capa{position:fixed;inset:0;display:none;place-items:center;background:rgba(27,20,14,.66);padding:calc(16px + var(--s)) calc(16px + var(--r)) calc(16px + var(--i)) calc(16px + var(--l));overflow:auto;z-index:5}.capa.v{display:grid}
+.hoja{background:var(--mos);border-radius:18px;padding:22px;width:min(420px,100%);display:grid;gap:10px}.hoja h2{font-size:38px}.hoja p{margin:0;font-weight:500;font-size:18px}
+.tabla,#finL{list-style:none;margin:0;padding:0;display:grid;gap:4px}.tabla .pt,#finL .pt{margin-left:auto;padding-right:6px}.tabla li,#finL li{display:flex;align-items:center;gap:10px;background:var(--cre);border-radius:8px;padding:2px 12px 2px 6px;font-size:19px}.tabla img,#finL img{width:58px}.tabla .yo,#finL .yo{background:var(--tin);color:var(--cre)}
+#verPlano .hoja{width:min(980px,100%)}#svg svg{width:100%;max-height:70vh;display:block;font-family:"Barlow Condensed",sans-serif}
+#ajustes .hoja{gap:12px}@media(min-width:760px){#ajustes .hoja{width:min(780px,100%);grid-template-columns:1fr 1fr;align-items:start}#ajustes h2,#ajustes #aNota,#ajustes #aEnlace,#ajustes #cierraAjustes{grid-column:1/-1}}#ajustes h3{margin:0 0 5px;font-size:18px;font-weight:600}#ajustes [aria-pressed=true]{background:var(--tin)}.tactil .soloPc,body:not(.tactil) .soloTac{display:none}#aNota:empty{display:none}#aEnlace a{color:var(--tin);font-weight:700;overflow-wrap:anywhere}#ajustes button:disabled{opacity:.6}
+.baja .hoja{width:min(760px,100%);padding:14px 18px;gap:8px}.baja .hoja h2{font-size:30px}.baja #fin .hoja{grid-template-columns:1fr 1fr}.baja #finT,.baja #finS{grid-column:1/-1}.baja #finL{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.baja #ajustes .hoja{grid-template-columns:1fr 1fr}.baja #ajustes h2,.baja #ajustes #aNota,.baja #ajustes #aEnlace,.baja #ajustes #cierraAjustes{grid-column:1/-1}
+#carga0{position:fixed;inset:0;background:var(--mos);display:grid;place-content:center;text-align:center;gap:10px;z-index:9;transition:opacity .4s}#carga0 h2{font-size:clamp(40px,10vw,72px)}#carga0.fuera{opacity:0;pointer-events:none}
+</style>
+<style>
+#barraCasa,#panel,#cotas,#palanca{display:none}[data-modo=casa] #barraCasa{display:flex}[data-modo=casa] #cotas{display:block}[data-sub=muebles] #panel{display:block}
+#barraCasa{position:fixed;left:calc(12px + var(--l));right:calc(12px + var(--r));top:calc(12px + var(--s));gap:6px;flex-wrap:wrap;pointer-events:none}#barraCasa>*{pointer-events:auto}#barraCasa button{background:rgba(27,22,20,.8);color:var(--cre);padding:0 13px;font-size:17px}#barraCasa button:disabled{opacity:.45}#donde{flex-basis:100%;color:var(--cre);font-size:19px;text-shadow:0 1px 4px #000,0 0 10px #000;pointer-events:none}[data-sub=pasear] .soloM,[data-sub=muebles] .soloP{display:none}
+#panel{position:fixed;right:0;top:0;bottom:0;width:330px;background:var(--mos);padding:calc(18px + var(--s)) calc(18px + var(--r)) calc(18px + var(--i)) 18px;overflow-y:auto}#panel h2{font-size:28px}#panel>div{display:grid;gap:10px}#panel p{margin:0;font-weight:500}
+#barraCasa{right:350px}[data-sub=pasear] #barraCasa{right:12px}
+#selMal{color:#8f1d10;font-weight:700}#selMal:empty{display:none}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#panel label{display:grid;font-size:16px;font-weight:500}#panel input{font:600 18px "Barlow Condensed",sans-serif;width:100%;height:44px;border:0;border-radius:10px;padding:0 10px;background:var(--cre);color:var(--tin)}#panel input[type=color]{padding:5px}
+#selEd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#catalogo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#catalogo button{display:grid;text-align:left;line-height:1.15}#catalogo span{font-weight:500;font-size:15px}#quitados{display:flex;flex-wrap:wrap;gap:6px}#quitados p{flex-basis:100%}
+#cotas{position:fixed;inset:0;pointer-events:none;overflow:hidden}#cotas span{position:absolute;left:0;top:0;background:var(--tej);color:#fff;border-radius:6px;padding:0 7px;font-size:16px;white-space:nowrap}
+#palanca{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid rgba(255,248,232,.6);background:rgba(27,22,20,.35);pointer-events:none;place-items:center}[data-sub=pasear] #palanca.v{display:grid}#palanca.corre{border-color:var(--mos)}#palanca i{width:46px;height:46px;border-radius:50%;background:var(--cre);opacity:.9}
+@media(max-width:820px){#barraCasa,[data-sub=pasear] #barraCasa{right:calc(12px + var(--r))}#panel{top:auto;left:0;width:auto;max-height:46vh;border-radius:18px 18px 0 0;padding:14px calc(14px + var(--r)) calc(14px + var(--i)) calc(14px + var(--l))}#panel h2{font-size:24px}#catalogo{grid-template-columns:repeat(3,minmax(0,1fr))}#catalogo button{padding:6px 9px}}
+@media(max-width:820px) and (orientation:landscape){#panel{left:auto;top:0;width:290px;max-height:none;border-radius:0}#barraCasa{right:300px}#catalogo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* andar */
+#mira{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,248,232,.85);box-shadow:0 0 0 1px rgba(27,22,20,.5);pointer-events:none;transition:.12s}#mira.v{width:22px;height:22px;margin:-11px;background:none;border:3px solid var(--mos)}
+#queHace{position:fixed;left:50%;top:calc(50% + 34px);transform:translateX(-50%);color:var(--cre);font-size:20px;display:flex;gap:7px;align-items:center;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 10px #000;pointer-events:none}
+#fuerza{position:fixed;left:50%;top:calc(50% + 22px);width:90px;height:7px;margin-left:-45px;border-radius:4px;background:rgba(27,22,20,.6);overflow:hidden}#fuerza::after{content:"";display:block;height:100%;width:calc(var(--f,0)*100%);background:var(--mos)}
+#entra{position:fixed;left:50%;bottom:calc(34px + var(--i));transform:translateX(-50%);background:rgba(27,22,20,.86);color:var(--cre);border-radius:16px;padding:16px 20px;pointer-events:none;display:grid;gap:12px;width:min(600px,calc(100vw - 32px))}#entra b{font:400 27px/1 "Racing Sans One",sans-serif;color:var(--mos)}#entra div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 14px;font-weight:500;font-size:17px}#entra span{display:flex;gap:4px;align-items:center}#entra.mini div{display:none}
+.pasos{position:fixed;touch-action:none;border-radius:50%;padding:0;color:var(--cre);text-align:center;line-height:1.05}#bUsa{right:calc(20px + var(--r));bottom:calc(104px + var(--i));width:96px;height:96px;background:rgba(200,65,47,.9);font-size:20px}#bDeja{right:calc(126px + var(--r));bottom:calc(128px + var(--i));width:66px;height:66px;background:rgba(27,22,20,.72);font-size:17px}#bSalta{right:calc(24px + var(--r));bottom:calc(20px + var(--i));width:70px;height:70px;background:rgba(27,22,20,.6);font-size:17px}#bAgacha{right:calc(104px + var(--r));bottom:calc(20px + var(--i));width:70px;height:70px;background:rgba(27,22,20,.6);font-size:16px}#bAgacha.p{background:var(--mos);color:var(--tin)}body:not(.tactil) .pasos,body:not([data-sub=pasear]) .pasos,body:not([data-sub=pasear]) #entra,body:not([data-sub=pasear]) #mira,body:not([data-sub=pasear]) #queHace{display:none!important}
+</style>
+<div id="mira" hidden></div><div id="queHace" hidden></div><div id="fuerza" hidden></div>
+<div id="entra" hidden><b>Haz clic para mirar con el ratón</b><p style="margin:0;font-weight:500;font-size:18px">Coge un coche de la mesita para correr. El menú está en el ordenador del dormitorio 3.</p><div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span><span><kbd>Mayús</kbd> correr</span><span><kbd>Espacio</kbd> saltar</span><span><kbd>C</kbd> agacharte</span><span><kbd>E</kbd> coger o usar</span><span><kbd>Clic</kbd> lanzar</span><span><kbd>R</kbd> recolocar juguetes</span><span><kbd>L</kbd> luz</span><span><kbd>Esc</kbd> soltar el ratón</span></div></div>
+<button id="bUsa" class="pasos" hidden>Usar</button><button id="bDeja" class="pasos" hidden>Soltar</button><button id="bSalta" class="pasos">Saltar</button><button id="bAgacha" class="pasos">Agachar</button>
+<div id="cotas" aria-hidden="true"></div>
+<div id="palanca"><i></i></div>
+<div id="barraCasa"><button id="hMenu" class="soloM">Menú</button><button id="hAnd"><span class="soloM">Entrar andando</span><span class="soloP">Mover muebles</span></button><button id="hDes" class="soloM" disabled>Deshacer</button><button id="hVis" class="soloM">Ver en 3D</button><button id="hTodo" class="soloM">Toda la casa</button><button id="hOtra" class="soloP">Recolocar juguetes</button><button id="hLuz">Luz</button><button class="bAjustes soloP" id="aj3">Ajustes</button><div id="donde" role="status"></div></div>
+<aside id="panel" aria-label="Muebles">
+  <div id="pNada"><h2>Muebles</h2><p>Toca uno para elegirlo y arrástralo. Los números rojos son la distancia a lo más cercano.</p><button id="bAna" class="pri">Añadir mueble</button><p>Distribución</p><div id="ranuras" class="tres"><button data-r="A">Prueba A</button><button data-r="B">Prueba B</button><button data-r="C">Prueba C</button></div><button id="bOri">Volver a como está</button><div id="quitados"></div></div>
+  <div id="pSel" hidden><h2 id="selN"></h2><p id="selMed"></p><p id="selMal" role="status"></p><div id="selEd"><label for="iW">Ancho<input id="iW" type="number" inputmode="numeric"></label><label for="iD">Fondo<input id="iD" type="number" inputmode="numeric"></label><label for="iH" id="iHl">Alto<input id="iH" type="number" inputmode="numeric"></label><label for="iC">Color<input id="iC" type="color"></label></div><div class="tres"><button id="bG1">−15°</button><button id="bG90">90°</button><button id="bG2">+15°</button></div><div class="tres"><button id="bQui">Quitar</button><button id="bDup">Duplicar</button><button id="bOk">Listo</button></div></div>
+  <div id="pCat" hidden><h2>Añadir</h2><p>Medidas en cm; luego las cambias.</p><div id="catalogo"></div><button id="bCatX">Cancelar</button></div>
+</aside>
+<div id="pausa" class="capa"><div class="hoja"><h2>Pausa</h2><button id="sigue" class="pri">Seguir</button><div class="dos"><button id="reinicia">Empezar de nuevo</button><button id="menu1">Volver a la casa</button><button id="sonido">Sonido: sí</button><button id="luz2">Cambiar la luz</button></div><div class="dos"><button class="bPlano" id="plano2">Ver el plano</button><button class="bAjustes" id="aj2">Mandos y ajustes</button></div></div></div>
+<div id="elige" class="capa"><div class="hoja" role="dialog" aria-labelledby="eleT"><h2 id="eleT"></h2><p id="eleS"></p><div id="eleL"></div><button id="eleX">Dejarlo donde estaba</button></div></div>
+<div id="fin" class="capa"><div class="hoja"><h2 id="finT"></h2><p id="finS"></p><ol id="finL"></ol><button id="otra" class="pri">Otra carrera</button><button id="menu2">Volver a la casa</button></div></div>
+<div id="linea" class="capa"><div class="hoja"><h2>Correr con más gente</h2><div id="lFuera"><label for="lNom">Tu nombre<input id="lNom" maxlength="16" autocomplete="nickname"></label><p>Salas abiertas</p><div id="lMias"></div><p id="lVacia">Buscando salas…</p><button id="lCrea" class="pri">Abrir una sala</button></div><div id="lDentro" hidden><p>En la sala</p><ul id="lGente"></ul><p>Circuito: <b id="lCirc"></b>. Lo elige quien da la salida.</p><button id="lSale" class="pri">Dar la salida</button><button id="lDeja">Salir de la sala</button></div><p id="lNota" role="status"></p><button id="cierraLinea">Cerrar</button></div></div>
+<div id="ajustes" class="capa"><div class="hoja"><h2>Mandos y ajustes</h2>
+  <div class="soloTac"><h3>Cómo se maneja</h3><div id="aForma" class="dos"><button id="af1" data-v="inclinar">Inclinando el móvil</button><button id="af2" data-v="dedo">Con el dedo</button></div></div>
+  <div class="soloPc"><h3>Coches y dron se llevan con</h3><div id="aRaton" class="dos"><button id="at0" data-v="0">Teclado</button><button id="at1" data-v="1">Ratón</button></div></div>
+  <p id="aNota" role="status"></p><div id="aEnlace" class="dos" hidden><a id="aUrl" href="./" target="_blank" rel="noopener">Abrir en el navegador</a><button id="bCopia">Copiar enlace</button></div>
+  <div class="soloTac"><h3>Sensibilidad al inclinar</h3><div id="aSens" class="tres"><button id="as0" data-v="0">Suave</button><button id="as1" data-v="1">Media</button><button id="as2" data-v="2">Alta</button></div></div>
+  <div><h3>Velocidad de las carreras</h3><div id="aRit" class="tres"><button id="ar0" data-v="0">Tranquila</button><button id="ar1" data-v="1">Normal</button><button id="ar2" data-v="2">Rápida</button></div></div>
+  <div><h3>Ayuda al conducir y volar</h3><div id="aAyuda" class="tres"><button id="aa2" data-v="2">Mucha</button><button id="aa1" data-v="1">Un poco</button><button id="aa0" data-v="0">Nada</button></div></div>
+  <div><h3>Al andar, girar la vista</h3><div id="aMira" class="tres"><button id="am0" data-v="0">Despacio</button><button id="am1" data-v="1">Normal</button><button id="am2" data-v="2">Rápido</button></div></div>
+  <div><h3>Mirar arriba y abajo</h3><div id="aInv" class="dos"><button id="ai0" data-v="0">Normal</button><button id="ai1" data-v="1">Invertido</button></div></div>
+  <div><h3>Obstáculos en la pista</h3><div id="aNivel" class="tres"><button id="an0" data-v="0">Pocos</button><button id="an1" data-v="1">Normal</button><button id="an2" data-v="2">Caos</button></div></div>
+  <div><h3>Gráficos</h3><div id="aCal" class="tres"><button id="ac2" data-v="2">Máximos</button><button id="ac1" data-v="1">Medios</button><button id="ac0" data-v="0">Ligeros</button></div></div>
+  <div><h3>Fantasma de tu mejor vuelta</h3><div id="aFan" class="dos"><button id="ah1" data-v="1">Verlo</button><button id="ah0" data-v="0">Sin fantasma</button></div></div>
+  <div class="soloTac"><h3>Pantalla al jugar</h3><div id="aPant" class="dos"><button id="ap1" data-v="1">Horizontal</button><button id="ap0" data-v="0">Como esté el móvil</button></div></div>
+  <button id="cierraAjustes" class="pri">Listo</button></div></div>
+<div id="verPlano" class="capa"><div class="hoja"><h2>La casa, según el plano</h2><p>Todo a escala, con cada mueble en su sitio.</p><div id="svg"></div><button id="cierraPlano">Cerrar</button></div></div>
+<div id="carga0"><h2>Gran Premio del Salón</h2><p id="cargaT">Colocando los muebles…</p></div>
+<style>
+#pc{position:fixed;inset:0;z-index:4;display:grid;background:#15131c;padding:calc(10px + var(--s)) calc(10px + var(--r)) calc(10px + var(--i)) calc(10px + var(--l));user-select:text;-webkit-user-select:text}
+#pcM{background:#0f4a70;border-radius:10px;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;min-height:0}
+#pcB{display:flex;gap:6px;padding:8px;background:#0a2c44;color:var(--cre);align-items:center}#pcApps{display:flex;gap:4px;flex:1;overflow-x:auto}#pcB button{background:none;color:var(--cre);white-space:nowrap;padding:0 14px}#pcB button[aria-pressed=true]{background:var(--mos);color:var(--tin)}#pcB #pcX{background:var(--tej);color:#fff}#pcHora{padding:0 8px;font-variant-numeric:tabular-nums}
+#pc section{padding:14px;min-height:0;width:min(820px,100%);margin:0 auto;height:100%}#pc input{font:500 19px "Barlow Condensed",sans-serif;height:48px;flex:1;border:0;border-radius:10px;padding:0 14px;background:var(--cre);color:var(--tin)}#pc input:focus-visible{outline:3px solid var(--mos);outline-offset:2px}#pc form{display:flex;gap:8px}#pc form button{background:var(--mos);min-width:84px}
+#pc section[data-a=claude]{display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:10px}#pcLog{overflow-y:auto;display:flex;flex-direction:column;gap:9px;align-items:flex-start}#pcLog p{margin:0;font-weight:500;font-size:19px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;max-width:62ch;padding:10px 14px;border-radius:14px;background:var(--cre)}#pcLog .yo{align-self:flex-end;background:var(--mos)}#pcLog .hecho{background:none;color:#bfe6c9;padding:0 14px;font-size:17px}#pcSug{display:flex;flex-wrap:wrap;gap:6px}#pcSug button{background:#1a6190;color:var(--cre)}#pc small,#pcSin{color:#cfe4f1;font-weight:500;font-size:16px;margin:0}
+#pc section[data-a=internet]{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px}#pcWebs{display:flex;flex-wrap:wrap;gap:4px 18px;color:#cfe4f1;font-weight:500;align-items:center}#pc a{color:#ffd978;display:inline-flex;align-items:center;min-height:44px}#pcRes{overflow-y:auto;color:var(--cre);font-weight:500;font-size:20px;line-height:1.4}#pcRes p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:62ch}#pcRes h3{font-size:18px;margin:14px 0 2px}#pcRes ul{list-style:none;margin:0;padding:0}#pcRes li{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}
+#pcCasa,#pc section[data-a=musica]{overflow-y:auto;color:var(--cre)}#pcCasa .fila{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;align-items:center;padding:7px 0}#pcCasa b{font-size:19px}#pcCasa .ops,#pcMus{display:flex;flex-wrap:wrap;gap:6px}#pcMus p{flex-basis:100%;margin:0 0 6px;font-weight:500;font-size:19px}#pcCasa button,#pcMus button{background:#1a6190;color:var(--cre)}#pcCasa [aria-pressed=true],#pcMus [aria-pressed=true]{background:var(--mos);color:var(--tin)}
+#pc section[data-a=culebra]{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;justify-items:center}#pcCul{max-width:100%;max-height:100%;border-radius:8px;touch-action:none;align-self:center}#pcOtra{color:var(--tin)}#pc section[data-a=culebra] div{display:flex;gap:16px;align-items:center;color:var(--cre);font-size:19px;font-variant-numeric:tabular-nums}
+#pcJue{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}#pc section[data-a=juegos]{overflow-y:auto}#pcJue button{display:grid;text-align:left;padding:12px 16px;background:#1a6190;color:var(--cre);align-content:start}#pcJue button:first-child{background:var(--mos);color:var(--tin)}#pcJue b{font-size:21px;line-height:1.15}#pcJue span{font-weight:500}
+#pcTemas,#pc .bots{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#pcTemas button{background:#1a6190;color:var(--cre)}#pcRes.marco{overflow:hidden}#pcVN{color:var(--cre);margin:0;font-weight:500;font-size:19px;overflow-wrap:anywhere}
+#pc section[data-a=video],#pc section[data-a=pintar]{display:grid;gap:10px;grid-template-rows:auto auto minmax(0,1fr);justify-items:start}#pc section[data-a=pintar]{grid-template-rows:minmax(0,1fr) auto;justify-items:center}#pcVid{max-width:100%;max-height:100%;border-radius:8px;background:#000;justify-self:center}#pcPin{max-width:100%;max-height:100%;border-radius:8px;touch-action:none;cursor:crosshair;align-self:center}.archivo{background:var(--mos);border-radius:10px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;position:relative;overflow:hidden}.archivo input{position:absolute;inset:0;opacity:0;cursor:pointer}.archivo:focus-within{outline:3px solid var(--cre)}#pcTin{display:flex;gap:6px}.tinta{width:44px;padding:0;border:3px solid transparent}.tinta[aria-pressed=true]{border-color:#fff;outline:2px solid var(--tin)}
+#eleL{display:grid;gap:8px}#eleL button{display:grid;text-align:left}#eleL b{font-size:20px;line-height:1.15}#eleL span{font-weight:500;font-size:16px}#elige .hoja{max-height:100%;overflow-y:auto}
+@media(max-width:620px){#pcCasa .fila{grid-template-columns:1fr}#pcHora{display:none}#pcB{flex-wrap:wrap}#pcApps{flex-basis:100%;order:2}#pcX{margin-left:auto}#pcB button{padding:0 11px}}
+</style>
+<div id="pc" role="dialog" aria-label="Ordenador" hidden><div id="pcM">
+  <div id="pcB"><nav id="pcApps" aria-label="Programas"><button data-a="juegos">Juegos</button><button data-a="internet">Internet</button><button data-a="casa">Casa</button><button data-a="video">Vídeo</button><button data-a="pintar">Pintar</button><button data-a="musica">Música</button></nav><span id="pcHora"></span><button id="pcX">Levantarte</button></div>
+  <div style="min-height:0">
+    <section data-a="juegos"><div id="pcJue"></div></section>
+    <section data-a="claude" hidden><div id="pcLog" role="log" aria-live="polite"><p class="el">Hola. Vivo en este ordenador y tengo mando sobre media casa: luces, tele, grifos, ventanas y tostadora. ¿Qué hacemos?</p></div><div id="pcSug"><button>Pon el partido en la tele</button><button>Hazme unas tostadas</button><button>Prepara la casa para una siesta</button></div><form id="pcF"><input id="pcTx" aria-label="Mensaje para Claude" placeholder="Escribe a Claude" maxlength="1500" autocomplete="off"><button id="pcEnvia">Enviar</button></form><p id="pcSin" hidden>Para hablar con Claude o buscar en internet, abre la página en claude.ai con tu cuenta. Lo demás funciona igual.</p></section>
+    <section data-a="internet" hidden><form id="pcN"><input id="pcQ" aria-label="Buscar en internet" placeholder="Busca algo o escribe una dirección" maxlength="300" autocomplete="off" enterkeyhint="search"><button id="pcBusca">Buscar</button></form><div id="pcWebs"><span>En otra pestaña:</span></div><div id="pcRes" aria-live="polite"><p>Pega el enlace de un vídeo de YouTube y se ve aquí mismo. Las demás webs se abren en otra pestaña.</p><div id="pcTemas"></div></div></section>
+    <section data-a="casa" id="pcCasa" hidden></section>
+    <section data-a="video" hidden><p id="pcVN">Elige un vídeo de tu dispositivo. No se sube a ningún sitio: se queda en tu navegador.</p><div class="bots"><label class="archivo">Elegir vídeo<input id="pcVF" type="file" accept="video/*"></label><button id="pcVTele" hidden>Verlo en la tele</button></div><video id="pcVid" controls loop playsinline hidden></video></section>
+    <section data-a="pintar" hidden><canvas id="pcPin" width="640" height="360" aria-label="Lienzo para pintar"></canvas><div class="bots"><span id="pcTin"></span><button id="pcPB">Borrar todo</button><button id="pcPT">Ponerlo en la tele</button></div></section>
+    <section data-a="musica" hidden><div id="pcMus"></div></section>
+    <section data-a="culebra" hidden><canvas id="pcCul" width="640" height="416" aria-label="Juego de la culebra. Flechas, o desliza el dedo"></canvas><div><span id="pcPun"></span><button id="pcOtra">Empezar de nuevo</button></div></section>
+  </div></div></div>
+<script src="three.min.js"></script>
+<script src="control.js"></script>
+<script src="plano.js"></script>
+<script src="taller.js"></script>
+<script src="cuartos.js"></script>
+<script src="salon.js"></script>
+<script src="casa3d.js"></script>
+<script src="horno.js"></script>
+<script src="post.js"></script>
+<script src="muebles.js"></script>
+<script src="aparatos.js"></script>
+<script src="canales.js"></script>
+<script src="ordenador.js"></script>
+<script src="paseo.js"></script>
+<script src="casa.js"></script>
+<script src="coches.js"></script>
+<script src="f1.js"></script>
+<script src="trazados.js"></script>
+<script src="temas.js"></script>
+<script src="fisica.js"></script>
+<script src="juguetes.js"></script>
+<script src="trastos.js"></script>
+<script src="dron.js"></script>
+<script src="libre.js"></script>
+<script src="red.js"></script>
+<script src="espejos.js"></script>
+<script src="garaje.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
