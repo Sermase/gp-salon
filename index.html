@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gran Premio del Salón</title>
-<meta name="robots" content="noindex"><meta name="description" content="Carreras de coches de juguete, F1 y drones por una casa en 3D. Se juega en el navegador.">
+<meta name="robots" content="noindex"><meta name="description" content="Carreras de coches de juguete, F1 y drones por una casa en 3D. Se juega en el navegador, sin cuenta."><meta property="og:title" content="Gran Premio del Salón"><meta property="og:description" content="Coge un coche de juguete y corre por una casa en 3D. Se juega en el navegador, sin cuenta."><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:url" content="https://sermase.github.io/gp-salon/"><meta property="og:image" content="https://sermase.github.io/gp-salon/portada.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="icono.png"><link rel="apple-touch-icon" href="icono.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Racing+Sans+One&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +128,7 @@ body.gira{width:100vh;height:100vw;width:100dvh;height:100dvw;position:fixed;lef
 <div id="pausa" class="capa"><div class="hoja"><h2>Pausa</h2><button id="sigue" class="pri">Seguir</button><div class="dos"><button id="reinicia">Empezar de nuevo</button><button id="menu1">Volver a la casa</button><button id="sonido">Sonido: sí</button><button id="luz2">Cambiar la luz</button></div><div class="dos"><button class="bPlano" id="plano2">Ver el plano</button><button class="bAjustes" id="aj2">Mandos y ajustes</button></div></div></div>
 <div id="elige" class="capa"><div class="hoja" role="dialog" aria-labelledby="eleT"><h2 id="eleT"></h2><p id="eleS"></p><div id="eleL"></div><button id="eleX">Dejarlo donde estaba</button></div></div>
 <div id="fin" class="capa"><div class="hoja"><h2 id="finT"></h2><p id="finS"></p><ol id="finL"></ol><button id="otra" class="pri">Otra carrera</button><button id="menu2">Volver a la casa</button></div></div>
-<div id="linea" class="capa"><div class="hoja"><h2>Correr con más gente</h2><div id="lFuera"><label for="lNom">Tu nombre<input id="lNom" maxlength="16" autocomplete="nickname"></label><p>Salas abiertas</p><div id="lMias"></div><p id="lVacia">Buscando salas…</p><button id="lCrea" class="pri">Abrir una sala</button></div><div id="lDentro" hidden><p>En la sala</p><ul id="lGente"></ul><p>Circuito: <b id="lCirc"></b>. Lo elige quien da la salida.</p><button id="lSale" class="pri">Dar la salida</button><button id="lDeja">Salir de la sala</button></div><p id="lNota" role="status"></p><button id="cierraLinea">Cerrar</button></div></div>
+<div id="linea" class="capa"><div class="hoja"><h2>Correr con más gente</h2><div id="lFuera"><label for="lNom">Tu nombre<input id="lNom" maxlength="16" autocomplete="nickname"></label><p>Salas abiertas</p><div id="lMias"></div><p id="lVacia">Buscando salas…</p><button id="lCrea" class="pri">Abrir una sala</button></div><div id="lDentro" hidden><p>En la sala</p><ul id="lGente"></ul><p>Circuito: <b id="lCirc"></b>. Lo elige quien da la salida.</p><button id="lSale" class="pri">Dar la salida</button><button id="lInvita" hidden>Invitar con un enlace</button><button id="lDeja">Salir de la sala</button></div><p id="lNota" role="status"></p><button id="cierraLinea">Cerrar</button></div></div>
 <div id="ajustes" class="capa"><div class="hoja"><h2>Mandos y ajustes</h2>
   <div class="soloTac"><h3>Cómo se maneja</h3><div id="aForma" class="dos"><button id="af1" data-v="inclinar">Inclinando el móvil</button><button id="af2" data-v="dedo">Con el dedo</button></div></div>
   <div class="soloPc"><h3>Coches y dron se llevan con</h3><div id="aRaton" class="dos"><button id="at0" data-v="0">Teclado</button><button id="at1" data-v="1">Ratón</button></div></div>
@@ -172,33 +172,33 @@ body.gira{width:100vh;height:100vw;width:100dvh;height:100dvw;position:fixed;lef
     <section data-a="musica" hidden><div id="pcMus"></div></section>
     <section data-a="culebra" hidden><canvas id="pcCul" width="640" height="416" aria-label="Juego de la culebra. Flechas, o desliza el dedo"></canvas><div><span id="pcPun"></span><button id="pcOtra">Empezar de nuevo</button></div></section>
   </div></div></div>
-<script src="three.min.js"></script>
-<script src="control.js"></script>
-<script src="plano.js"></script>
-<script src="taller.js"></script>
-<script src="cuartos.js"></script>
-<script src="salon.js"></script>
-<script src="casa3d.js"></script>
-<script src="horno.js"></script>
-<script src="post.js"></script>
-<script src="muebles.js"></script>
-<script src="aparatos.js"></script>
-<script src="canales.js"></script>
-<script src="ordenador.js"></script>
-<script src="paseo.js"></script>
-<script src="casa.js"></script>
-<script src="coches.js"></script>
-<script src="f1.js"></script>
-<script src="trazados.js"></script>
-<script src="temas.js"></script>
-<script src="fisica.js"></script>
-<script src="juguetes.js"></script>
-<script src="trastos.js"></script>
-<script src="dron.js"></script>
-<script src="libre.js"></script>
-<script src="red.js"></script>
-<script src="espejos.js"></script>
-<script src="garaje.js"></script>
-<script src="juego.js"></script>
+<script src="three.min.js?v=170c6789"></script>
+<script src="control.js?v=e0dd8b27"></script>
+<script src="plano.js?v=826b021d"></script>
+<script src="taller.js?v=4dde403e"></script>
+<script src="cuartos.js?v=9096b546"></script>
+<script src="salon.js?v=1c70dc3e"></script>
+<script src="casa3d.js?v=68dccc69"></script>
+<script src="horno.js?v=a21de43e"></script>
+<script src="post.js?v=3f996134"></script>
+<script src="muebles.js?v=4334029f"></script>
+<script src="aparatos.js?v=6fefedf5"></script>
+<script src="canales.js?v=c3494094"></script>
+<script src="ordenador.js?v=87a8871e"></script>
+<script src="paseo.js?v=fba497e3"></script>
+<script src="casa.js?v=35048143"></script>
+<script src="coches.js?v=1732c309"></script>
+<script src="f1.js?v=c7bd3e23"></script>
+<script src="trazados.js?v=cc1d2129"></script>
+<script src="temas.js?v=0c746d1b"></script>
+<script src="fisica.js?v=31b987a9"></script>
+<script src="juguetes.js?v=8154c473"></script>
+<script src="trastos.js?v=535301fd"></script>
+<script src="dron.js?v=1457880e"></script>
+<script src="libre.js?v=5a3eee8f"></script>
+<script src="red.js?v=192d8b4e"></script>
+<script src="espejos.js?v=ec811e4f"></script>
+<script src="garaje.js?v=fe9c612f"></script>
+<script src="juego.js?v=745453b4"></script>
 </body>
 </html>
