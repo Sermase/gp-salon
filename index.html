@@ -75,7 +75,7 @@ kbd{font:600 15px/1 "Barlow Condensed",sans-serif;display:inline-grid;place-item
 body.gira{width:100vh;height:100vw;width:100dvh;height:100dvw;position:fixed;left:0;top:0;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--s:env(safe-area-inset-right,0px);--i:env(safe-area-inset-left,0px)}
 .gira.tactil #abajo{top:auto;bottom:calc(16px + var(--i));left:50%;transform:translateX(-50%);text-align:center}.gira.tactil #barra{margin-inline:auto}.gira #aviso{top:14%}.gira #aviso b{font-size:64px}
 #obj{pointer-events:auto;right:calc(14px + var(--r));top:50%;transform:translateY(-60%);background:rgba(27,22,20,.8);border:3px solid var(--mos);border-radius:16px;min-width:108px;padding:8px 12px;display:grid;text-shadow:none;touch-action:none}#obj b{font:400 24px/1 "Racing Sans One",sans-serif;color:var(--mos)}#obj span{font-weight:500;font-size:15px}
-#linea ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}#linea li{display:flex;align-items:center;gap:10px;background:var(--cre);border-radius:8px;padding:2px 12px 2px 6px;font-size:19px}#linea img{width:58px}#linea input{font:600 22px "Barlow Condensed",sans-serif;width:100%;height:50px;border:0;border-radius:10px;padding:0 12px;background:var(--cre);color:var(--tin)}#lFuera,#lDentro,#lMias{display:grid;gap:10px}#lMias button{display:grid;text-align:left}#lMias b{font-size:20px;line-height:1.15}#lMias span{font-weight:500;font-size:16px}#lMias:empty{display:none}#linea p{margin:0}#lNota:empty{display:none}#linea button:disabled{opacity:.55}#linea label{display:grid;font-weight:500}
+#linea ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}#linea li{display:flex;align-items:center;gap:10px;background:var(--cre);border-radius:8px;padding:2px 12px 2px 6px;font-size:19px}#linea img{width:58px}#linea input{font:600 22px "Barlow Condensed",sans-serif;width:100%;height:50px;border:0;border-radius:10px;padding:0 12px;background:var(--cre);color:var(--tin)}#lBots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#lModo button,#lBots button{padding:6px 2px}#lFuera,#lDentro,#lMias,#lOpc,#lCopa{display:grid;gap:10px}#lMias button{display:grid;text-align:left}#lMias b{font-size:20px;line-height:1.15}#lMias span{font-weight:500;font-size:16px}#lMias:empty{display:none}#linea p{margin:0}#lNota:empty{display:none}#linea button:disabled{opacity:.55}#linea label{display:grid;font-weight:500}
 .mF1 #dedos{grid-template-columns:auto auto;align-items:end}.mF1 #dedos button{position:relative;overflow:hidden;border-radius:20px;height:172px;--p:0;background:rgba(27,22,20,.6);border:2px solid rgba(255,248,232,.45)}.mF1 #dedos button::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*100%)}.mF1 #dedos span{position:relative}.mF1 #tDerr{width:112px}.mF1 #tDerr::before{background:rgba(47,143,80,.95)}.mF1 #tFreno{width:84px}.mF1 #tFreno::before{background:rgba(200,65,47,.95)}.mF1 #dedos .p{filter:none}
 </style>
 <div id="izq" class="hud"><div class="solo"><span class="gr" id="pos">1</span><small>º</small></div><div class="solo">Vuelta <span id="vta">1/5</span></div><div id="crono">0:00,00</div></div>
@@ -128,7 +128,7 @@ body.gira{width:100vh;height:100vw;width:100dvh;height:100dvw;position:fixed;lef
 <div id="pausa" class="capa"><div class="hoja"><h2>Pausa</h2><button id="sigue" class="pri">Seguir</button><div class="dos"><button id="reinicia">Empezar de nuevo</button><button id="menu1">Volver a la casa</button><button id="sonido">Sonido: sí</button><button id="luz2">Cambiar la luz</button></div><div class="dos"><button class="bPlano" id="plano2">Ver el plano</button><button class="bAjustes" id="aj2">Mandos y ajustes</button></div></div></div>
 <div id="elige" class="capa"><div class="hoja" role="dialog" aria-labelledby="eleT"><h2 id="eleT"></h2><p id="eleS"></p><div id="eleL"></div><button id="eleX">Dejarlo donde estaba</button></div></div>
 <div id="fin" class="capa"><div class="hoja"><h2 id="finT"></h2><p id="finS"></p><ol id="finL"></ol><button id="otra" class="pri">Otra carrera</button><button id="menu2">Volver a la casa</button></div></div>
-<div id="linea" class="capa"><div class="hoja"><h2>Correr con más gente</h2><div id="lFuera"><label for="lNom">Tu nombre<input id="lNom" maxlength="16" autocomplete="nickname"></label><p>Salas abiertas</p><div id="lMias"></div><p id="lVacia">Buscando salas…</p><button id="lCrea" class="pri">Abrir una sala</button></div><div id="lDentro" hidden><p>En la sala</p><ul id="lGente"></ul><p>Circuito: <b id="lCirc"></b>. Lo elige quien da la salida.</p><button id="lSale" class="pri">Dar la salida</button><button id="lInvita" hidden>Invitar con un enlace</button><button id="lDeja">Salir de la sala</button></div><p id="lNota" role="status"></p><button id="cierraLinea">Cerrar</button></div></div>
+<div id="linea" class="capa"><div class="hoja"><h2>Correr con más gente</h2><div id="lFuera"><label for="lNom">Tu nombre<input id="lNom" maxlength="16" autocomplete="nickname"></label><p>Salas abiertas</p><div id="lMias"></div><p id="lVacia">Buscando salas…</p><button id="lCrea" class="pri">Abrir una sala</button></div><div id="lDentro" hidden><p>En la sala</p><ul id="lGente"></ul><div id="lOpc"><p>Qué corréis</p><div id="lModo" class="dos"><button data-v="0">Una carrera</button><button data-v="1">Campeonato</button></div><p id="lQue"></p><p id="lCircP">Circuito: <b id="lCirc"></b></p><p>Bots</p><div id="lBots"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div><div id="lCopa" hidden><p id="lCopaT"></p><ol id="lCopaL" class="tabla"></ol><button id="lCopaX">Dejar el campeonato</button></div><button id="lSale" class="pri">Dar la salida</button><button id="lInvita" hidden>Invitar con un enlace</button><button id="lDeja">Salir de la sala</button></div><p id="lNota" role="status"></p><button id="cierraLinea">Cerrar</button></div></div>
 <div id="ajustes" class="capa"><div class="hoja"><h2>Mandos y ajustes</h2>
   <div class="soloTac"><h3>Cómo se maneja</h3><div id="aForma" class="dos"><button id="af1" data-v="inclinar">Inclinando el móvil</button><button id="af2" data-v="dedo">Con el dedo</button></div></div>
   <div class="soloPc"><h3>Coches y dron se llevan con</h3><div id="aRaton" class="dos"><button id="at0" data-v="0">Teclado</button><button id="at1" data-v="1">Ratón</button></div></div>
@@ -184,7 +184,7 @@ body.gira{width:100vh;height:100vw;width:100dvh;height:100dvw;position:fixed;lef
 <script src="muebles.js?v=4334029f"></script>
 <script src="aparatos.js?v=6fefedf5"></script>
 <script src="canales.js?v=c3494094"></script>
-<script src="ordenador.js?v=87a8871e"></script>
+<script src="ordenador.js?v=d60ca696"></script>
 <script src="paseo.js?v=fba497e3"></script>
 <script src="casa.js?v=35048143"></script>
 <script src="coches.js?v=1732c309"></script>
@@ -195,10 +195,10 @@ body.gira{width:100vh;height:100vw;width:100dvh;height:100dvw;position:fixed;lef
 <script src="juguetes.js?v=8154c473"></script>
 <script src="trastos.js?v=535301fd"></script>
 <script src="dron.js?v=1457880e"></script>
-<script src="libre.js?v=5a3eee8f"></script>
-<script src="red.js?v=192d8b4e"></script>
+<script src="libre.js?v=bf8cb745"></script>
+<script src="red.js?v=0f7e5b4d"></script>
 <script src="espejos.js?v=ec811e4f"></script>
 <script src="garaje.js?v=fe9c612f"></script>
-<script src="juego.js?v=745453b4"></script>
+<script src="juego.js?v=6694136e"></script>
 </body>
 </html>
